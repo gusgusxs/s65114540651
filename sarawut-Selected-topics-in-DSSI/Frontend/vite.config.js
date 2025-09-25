@@ -6,6 +6,7 @@ import vueJsx from '@vitejs/plugin-vue-jsx'
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: '/s65114540651/',  // <-- เพิ่มตรงนี้
   server: {
     host: '0.0.0.0',
     port: 10651,
@@ -13,7 +14,7 @@ export default defineConfig({
   plugins: [
     vue(),
     vueJsx(),
-    //vueDevTools(),
+    
   ],
   resolve: {
     alias: {

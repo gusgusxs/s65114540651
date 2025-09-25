@@ -1,3 +1,5 @@
+version: "3.8"
+
 services:
   frontend:
     build:
@@ -10,21 +12,31 @@ services:
       - ./Frontend:/app
       - /app/node_modules
     command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 10651"
+    labels:
+      - "traefik.http.routers.frontend.rule=PathPrefix(`/s65114540651`)"
+      - "traefik.http.services.frontend.loadbalancer.server.port=10651"
 
   backend:
     build:
       context: ./Backend
       dockerfile: Dockerfile
+    working_dir: /app
     expose:
       - "20651"
+    ports:
+      - "20651:20651"
     volumes:
       - ./Backend:/app
       - /app/node_modules
     env_file:
       - ./Backend/.env
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     command: sh -c "npm install && node server.js"
+    labels:
+      - "traefik.http.routers.backend.rule=PathPrefix(`/s65114540651/backend`)"
+      - "traefik.http.services.backend.loadbalancer.server.port=20651"
 
   db:
     image: postgres:16
@@ -36,18 +48,23 @@ services:
       - "5432"
     volumes:
       - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U appuser -d appdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
-  nginx:
-    build:
-      context: ./nginx
-      dockerfile: Dockerfile
+  traefik:
+    image: traefik:v3.0
+    command:
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--entrypoints.web.address=:80"
     ports:
-      # [แก้ไข] เปลี่ยน port เป็น 10651
-      - "10651:80"
-    depends_on:
-      - frontend
-      - backend
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
 
 volumes:
   db_data:
-

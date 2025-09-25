@@ -27,11 +27,13 @@ const routes = [
     name: "CheckoutPage",
     component: CheckoutPage,
   },
+  
   {
-    path: "/",
-    name: "LiffLogin",
-    component: LiffLogin,
+  path: "/", 
+  name: "LiffLogin",
+  component: LiffLogin,
   },
+
   {
     path: "/admin",
     name: "AdminDashboard",

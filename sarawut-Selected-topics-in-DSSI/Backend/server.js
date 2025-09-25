@@ -612,5 +612,5 @@ app.post('/webhook', async (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`🚀 Express running in ${process.env.NODE_ENV || 'development'} mode at http://0.0.0.0:${PORT}`);
+  console.log(`🚀 Express running in ${process.env.NODE_ENV || 'development'} mode at http://192.168.0.100:${PORT}`);
 });
